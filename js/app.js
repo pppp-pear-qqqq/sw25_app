@@ -18,7 +18,7 @@
 	// ------------------------------------------------------------------
 	// 状態（localStorage に自動保存）
 	// ------------------------------------------------------------------
-	const defaultState = () => ({ pieces: [], log: [], speaker: GM });
+	const defaultState = () => ({ title: '', pieces: [], log: [], speaker: GM });
 	const isState = (s) => s && Array.isArray(s.pieces) && Array.isArray(s.log);
 	let state = load();
 
@@ -742,6 +742,7 @@
 			if (!confirm('現在の盤面とログを置き換えます。よろしいですか？')) return;
 			state = Object.assign(defaultState(), s);
 			save();
+			renderTitle();
 			closeSheet();
 			renderBoard();
 			renderLog();
@@ -782,8 +783,30 @@
 		menu.close();
 	});
 
-	// ダイアログの外側クリックで閉じる
-	$$('dialog').forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
+	// ------------------------------------------------------------------
+	// タイトル（ヘッダとブラウザのタブ名）。クリックで変更、外側クリック・Escで確定して閉じる
+	// ------------------------------------------------------------------
+	const DEFAULT_TITLE = 'SW2.5 セッションボード';
+	const titleDialog = $('#titleDialog');
+	const titleInput = $('#titleInput');
+	function renderTitle() {
+		const title = state.title || DEFAULT_TITLE;
+		$('#btnTitle').textContent = title;
+		document.title = title;
+	}
+	$('#btnTitle').addEventListener('click', () => {
+		titleInput.value = state.title || DEFAULT_TITLE;
+		titleDialog.showModal();
+		titleInput.select();
+	});
+	// 閉じ方（外側クリック・Esc・Enter）によらず、閉じたときに確定する。空欄なら既定のタイトル
+	titleDialog.addEventListener('close', () => {
+		const title = titleInput.value.trim();
+		state.title = title === DEFAULT_TITLE ? '' : title;
+		save();
+		renderTitle();
+	});
+
 
 	// ------------------------------------------------------------------
 	let toastTimer = null;
@@ -796,6 +819,7 @@
 	}
 
 	// 初期描画
+	renderTitle();
 	renderBoard();
 	renderLog();
 

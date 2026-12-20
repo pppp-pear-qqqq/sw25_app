@@ -9,7 +9,7 @@
 	</head>
 	<body>
 		<header class="topbar">
-			<h1>SW2.5 セッションボード</h1>
+			<h1><button type="button" id="btnTitle" class="title-btn" title="クリックでタイトルを変更">SW2.5 セッションボード</button></h1>
 			<div class="top-actions">
 				<button type="button" id="btnImport" class="btn primary">コマ読込</button>
 				<button type="button" id="btnAdd" class="btn">＋コマ</button>
@@ -97,8 +97,17 @@
 			</div>
 		</aside>
 
+		<!-- タイトル変更（外側クリック・Escで確定して閉じる） -->
+		<dialog id="titleDialog" class="title-dialog" closedby="any">
+			<form method="dialog" class="dialog-body" id="titleForm">
+				<label>タイトル <input id="titleInput" maxlength="100" autocomplete="off"></label>
+				<!-- method="dialog" の送信ボタンなので押すと閉じる（閉じたときに確定） -->
+				<div class="row end"><button class="btn">閉じる</button></div>
+			</form>
+		</dialog>
+
 		<!-- 読み込みダイアログ -->
-		<dialog id="importDialog">
+		<dialog id="importDialog" closedby="any">
 			<form method="dialog" class="dialog-body" id="importForm">
 				<h2>コマを読み込む</h2>
 				<p class="hint">ゆとシートの「ココフォリア駒出力」でコピーしたJSON、またはゆとシートのJSONファイル（複数可）を読み込めます。</p>
@@ -119,7 +128,7 @@
 		</dialog>
 
 		<!-- メニュー -->
-		<dialog id="menuDialog">
+		<dialog id="menuDialog" closedby="any">
 			<div class="dialog-body">
 				<h2>メニュー</h2>
 				<div class="menu-list">
@@ -134,7 +143,7 @@
 			</div>
 		</dialog>
 
-		<dialog id="helpDialog">
+		<dialog id="helpDialog" closedby="any">
 			<div class="dialog-body help">
 				<h2>ダイスコマンド（BCDice SW2.5互換）</h2>
 				<p class="hint">先頭に「/」を付けたときだけダイスを振ります。コマンドパレットのダイス行には自動で「/」が付きます。</p>
