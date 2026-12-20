@@ -13,18 +13,6 @@
 - **ダイス**: BCDice「SwordWorld2.5」互換（2D6判定、威力表 `K20[9]+10`、`$+1`、`#1`、`H`/`OH`/`DB`、`r`、`ad`、`gf`、`sf`/`tf`/`sz`、超越判定、Dru、Bib、Gr、FT、TT など）。一覧はメニュー →「ダイスコマンド一覧」
 - 状態はブラウザの localStorage に自動保存。メニューから JSON で保存・復元、チャットログのテキスト保存
 
-## ローカルで動かす
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\serve.ps1
-```
-
-http://localhost:8025/ を開く。
-
-## GitHub Pages で公開
-
-リポジトリの Settings → Pages → Build and deployment で「Deploy from a branch」、ブランチ `main` / フォルダ `/ (root)` を選ぶ。
-
 ## 構成
 
 | ファイル | 内容 |

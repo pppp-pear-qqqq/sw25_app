@@ -1,165 +1,177 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b1d24">
-  <title>SW2.5 セッションボード</title>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-  <header class="topbar">
-    <h1>SW2.5 セッションボード</h1>
-    <div class="top-actions">
-      <button type="button" id="btnImport" class="btn primary">コマ読込</button>
-      <button type="button" id="btnAdd" class="btn">＋コマ</button>
-      <button type="button" id="btnMenu" class="btn icon" aria-label="メニュー">⋯</button>
-    </div>
-  </header>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<meta name="theme-color" content="#1b1d24">
+		<title>SW2.5 セッションボード</title>
+		<link rel="stylesheet" href="css/style.css">
+	</head>
+	<body>
+		<header class="topbar">
+			<h1>SW2.5 セッションボード</h1>
+			<div class="top-actions">
+				<button type="button" id="btnImport" class="btn primary">コマ読込</button>
+				<button type="button" id="btnAdd" class="btn">＋コマ</button>
+				<button type="button" id="btnMenu" class="btn icon" aria-label="メニュー">⋯</button>
+			</div>
+		</header>
 
-  <main class="layout">
-    <section class="board" id="board" aria-label="戦場">
-      <div class="zone zone-enemy" data-zone="enemyRear">
-        <div class="zone-label">敵後衛</div>
-        <div class="zone-body"></div>
-      </div>
-      <div class="zone zone-melee" data-zone="melee">
-        <div class="zone-label">乱戦エリア</div>
-        <div class="zone-body"></div>
-      </div>
-      <div class="zone zone-ally" data-zone="allyRear">
-        <div class="zone-label">味方後衛</div>
-        <div class="zone-body"></div>
-      </div>
-    </section>
+		<main class="layout">
+			<section class="board" id="board" aria-label="戦場">
+				<div class="zone zone-enemy" data-zone="enemyRear">
+					<div class="zone-label">敵後衛</div>
+					<div class="zone-body"></div>
+				</div>
+				<div class="zone zone-melee" data-zone="melee">
+					<div class="zone-label">乱戦エリア</div>
+					<div class="zone-body"></div>
+				</div>
+				<div class="zone zone-ally" data-zone="allyRear">
+					<div class="zone-label">味方後衛</div>
+					<div class="zone-body"></div>
+				</div>
+			</section>
 
-    <section class="chat" aria-label="チャット">
-      <div class="chat-resizer" id="chatResizer" title="ドラッグで幅を変更（ダブルクリックで元に戻す）"></div>
-      <div class="log" id="log" aria-live="polite"></div>
-      <form class="chat-form" id="chatForm" autocomplete="off">
-        <div class="chat-row">
-          <select id="speaker" aria-label="発言者"></select>
-          <div class="speaker-status" id="speakerStatus"></div>
-        </div>
-        <textarea id="chatInput" rows="1" placeholder="Shift+Enterで送信"></textarea>
-        <div class="chat-row chat-tools">
-          <button type="button" class="btn" id="btnSpeakerPalette" title="発言者のコマンドパレットを開く">パレット</button>
-          <button type="button" class="btn" data-quick="/2D6" title="2D6を振る">2D6</button>
-          <button type="button" class="btn" data-quick="/1D6" title="1D6を振る">1D6</button>
-          <button type="button" class="btn" id="btnHelp" aria-label="ダイスコマンド一覧">？</button>
-          <span class="spacer"></span>
-          <button type="submit" class="btn primary send">送信</button>
-        </div>
-      </form>
-    </section>
-  </main>
+			<section class="chat" aria-label="チャット">
+				<div class="chat-resizer" id="chatResizer" title="ドラッグで幅を変更（ダブルクリックで元に戻す）"></div>
+				<div class="log" id="log" aria-live="polite"></div>
+				<form class="chat-form" id="chatForm" autocomplete="off">
+					<div class="chat-row">
+						<select id="speaker" aria-label="発言者"></select>
+						<div class="speaker-status" id="speakerStatus"></div>
+					</div>
+					<textarea id="chatInput" rows="1" placeholder="Shift+Enterで送信"></textarea>
+					<div class="chat-row chat-tools">
+						<button type="button" class="btn" id="btnSpeakerPalette" title="発言者のコマンドパレットを開く">パレット</button>
+						<button type="button" class="btn" data-quick="/2D6" title="2D6を振る">2D6</button>
+						<button type="button" class="btn" data-quick="/1D6" title="1D6を振る">1D6</button>
+						<button type="button" class="btn" id="btnHelp" aria-label="ダイスコマンド一覧">？</button>
+						<span class="spacer"></span>
+						<button type="submit" class="btn primary send">送信</button>
+					</div>
+				</form>
+			</section>
+		</main>
 
-  <!-- コマのコマンドパレット -->
-  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
-  <aside class="sheet" id="sheet" hidden aria-label="コマの詳細">
-    <div class="sheet-head">
-      <span class="swatch" id="sheetSwatch"></span>
-      <h2 id="sheetName"></h2>
-      <button type="button" class="btn small side-toggle" id="sheetSide" title="陣営を切り替え"></button>
-      <button type="button" class="btn icon" id="sheetClose" aria-label="閉じる">✕</button>
-    </div>
-    <div class="sheet-status" id="sheetStatus"></div>
-    <div class="sheet-last" id="sheetLast" hidden></div>
-    <nav class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="palette">パレット</button>
-      <button type="button" class="tab" data-tab="edit">編集</button>
-      <button type="button" class="tab" data-tab="memo">メモ</button>
-    </nav>
-    <div class="sheet-body">
-      <div class="tab-panel" data-panel="palette">
-        <input type="search" id="paletteFilter" placeholder="パレット内を検索">
-        <div class="palette" id="palette"></div>
-      </div>
-      <div class="tab-panel" data-panel="edit" hidden>
-        <form id="editForm" class="edit-form">
-          <label>名前 <input name="name" required></label>
-          <div class="row color-row"><label class="inline">色 <input name="color" type="color"></label><button type="button" class="btn small" id="colorReset">既定色</button></div>
-          <label>ステータス（1行に「名前=現在値/最大値」）<textarea name="status" rows="4"></textarea></label>
-          <label>パラメータ（1行に「名前=値」）<textarea name="params" rows="4"></textarea></label>
-          <label>チャットパレット<textarea name="commands" rows="10"></textarea></label>
-          <div class="row wrap">
-            <span class="hint">変更は自動で保存されます</span>
-            <span class="spacer"></span>
-            <button type="button" class="btn" id="btnDuplicate">複製</button>
-            <button type="button" class="btn danger" id="btnDelete">削除</button>
-          </div>
-        </form>
-      </div>
-      <div class="tab-panel" data-panel="memo" hidden>
-        <a id="sheetUrl" target="_blank" rel="noopener" hidden>キャラクターシートを開く</a>
-        <textarea id="memo" rows="12" placeholder="メモ"></textarea>
-      </div>
-    </div>
-  </aside>
+		<!-- コマのコマンドパレット -->
+		<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+		<aside class="sheet" id="sheet" hidden aria-label="コマの詳細">
+			<div class="sheet-head">
+				<span class="swatch" id="sheetSwatch"></span>
+				<h2 id="sheetName"></h2>
+				<button type="button" class="btn small side-toggle" id="sheetSide" title="陣営を切り替え"></button>
+				<button type="button" class="btn icon" id="sheetClose" aria-label="閉じる">✕</button>
+			</div>
+			<div class="sheet-status" id="sheetStatus"></div>
+			<div class="sheet-last" id="sheetLast" hidden></div>
+			<nav class="tabs" role="tablist">
+				<button type="button" class="tab active" data-tab="palette">パレット</button>
+				<button type="button" class="tab" data-tab="edit">編集</button>
+				<button type="button" class="tab" data-tab="memo">メモ</button>
+			</nav>
+			<div class="sheet-body">
+				<div class="tab-panel" data-panel="palette">
+					<input type="search" id="paletteFilter" placeholder="パレット内を検索">
+					<div class="palette" id="palette"></div>
+				</div>
+				<div class="tab-panel" data-panel="edit" hidden>
+					<form id="editForm" class="edit-form">
+						<label>名前 <input name="name" required></label>
+						<div class="row color-row"><label class="inline">色 <input name="color" type="color"></label><button type="button" class="btn small" id="colorReset">既定色</button></div>
+						<label>ステータス（1行に「名前=現在値/最大値」）<textarea name="status" rows="4"></textarea></label>
+						<label>パラメータ（1行に「名前=値」）<textarea name="params" rows="4"></textarea></label>
+						<label>チャットパレット<textarea name="commands" rows="10"></textarea></label>
+						<div class="row wrap">
+							<span class="hint">変更は自動で保存されます</span>
+							<span class="spacer"></span>
+							<button type="button" class="btn" id="btnDuplicate">複製</button>
+							<button type="button" class="btn danger" id="btnDelete">削除</button>
+						</div>
+					</form>
+				</div>
+				<div class="tab-panel" data-panel="memo" hidden>
+					<a id="sheetUrl" target="_blank" rel="noopener" hidden>キャラクターシートを開く</a>
+					<textarea id="memo" rows="12" placeholder="メモ"></textarea>
+				</div>
+			</div>
+		</aside>
 
-  <!-- 読み込みダイアログ -->
-  <dialog id="importDialog">
-    <form method="dialog" class="dialog-body" id="importForm">
-      <h2>コマを読み込む</h2>
-      <p class="hint">ゆとシートの「ココフォリア駒出力」でコピーしたJSON、またはゆとシートのJSONファイル（複数可）を読み込めます。</p>
-      <label>ファイル <input type="file" id="importFile" accept=".json,application/json,text/plain" multiple></label>
-      <label>貼り付け <textarea id="importText" rows="6" placeholder='{"kind":"character","data":{...}}'></textarea></label>
-      <fieldset class="row wrap">
-        <legend>陣営</legend>
-        <label><input type="radio" name="side" value="auto" checked> 自動判定</label>
-        <label><input type="radio" name="side" value="ally"> 味方</label>
-        <label><input type="radio" name="side" value="enemy"> 敵</label>
-      </fieldset>
-      <p class="error" id="importError" hidden></p>
-      <div class="row end">
-        <button type="button" class="btn" value="cancel" id="importCancel">キャンセル</button>
-        <button type="button" class="btn primary" id="importDo">読み込む</button>
-      </div>
-    </form>
-  </dialog>
+		<!-- 読み込みダイアログ -->
+		<dialog id="importDialog">
+			<form method="dialog" class="dialog-body" id="importForm">
+				<h2>コマを読み込む</h2>
+				<p class="hint">ゆとシートの「ココフォリア駒出力」でコピーしたJSON、またはゆとシートのJSONファイル（複数可）を読み込めます。</p>
+				<label>ファイル <input type="file" id="importFile" accept=".json,application/json,text/plain" multiple></label>
+				<label>貼り付け <textarea id="importText" rows="6" placeholder='{"kind":"character","data":{...}}'></textarea></label>
+				<fieldset class="row wrap">
+					<legend>陣営</legend>
+					<label><input type="radio" name="side" value="auto" checked> 自動判定</label>
+					<label><input type="radio" name="side" value="ally"> 味方</label>
+					<label><input type="radio" name="side" value="enemy"> 敵</label>
+				</fieldset>
+				<p class="error" id="importError" hidden></p>
+				<div class="row end">
+					<button type="button" class="btn" value="cancel" id="importCancel">キャンセル</button>
+					<button type="button" class="btn primary" id="importDo">読み込む</button>
+				</div>
+			</form>
+		</dialog>
 
-  <!-- メニュー -->
-  <dialog id="menuDialog">
-    <div class="dialog-body">
-      <h2>メニュー</h2>
-      <div class="menu-list">
-        <button type="button" class="btn" id="mExport">データを保存（JSON書き出し）</button>
-        <label class="btn file-btn">データを復元（JSON読込）<input type="file" id="mRestore" accept=".json,application/json" hidden></label>
-        <button type="button" class="btn" id="mLogExport">チャットログをテキスト保存</button>
-        <button type="button" class="btn" id="mHelp">ダイスコマンド一覧</button>
-        <button type="button" class="btn danger" id="mClearLog">チャットログを消去</button>
-        <button type="button" class="btn danger" id="mClearBoard">盤面のコマをすべて削除</button>
-      </div>
-      <div class="row end"><button type="button" class="btn" id="menuClose">閉じる</button></div>
-    </div>
-  </dialog>
+		<!-- メニュー -->
+		<dialog id="menuDialog">
+			<div class="dialog-body">
+				<h2>メニュー</h2>
+				<div class="menu-list">
+					<button type="button" class="btn" id="mExport">データを保存（JSON書き出し）</button>
+					<label class="btn file-btn">データを復元（JSON読込）<input type="file" id="mRestore" accept=".json,application/json" hidden></label>
+					<button type="button" class="btn" id="mLogExport">チャットログをテキスト保存</button>
+					<button type="button" class="btn" id="mHelp">ダイスコマンド一覧</button>
+					<button type="button" class="btn danger" id="mClearLog">チャットログを消去</button>
+					<button type="button" class="btn danger" id="mClearBoard">盤面のコマをすべて削除</button>
+				</div>
+				<div class="row end"><button type="button" class="btn" id="menuClose">閉じる</button></div>
+			</div>
+		</dialog>
 
-  <dialog id="helpDialog">
-    <div class="dialog-body help">
-      <h2>ダイスコマンド（BCDice SW2.5互換）</h2>
-      <p class="hint">先頭に「/」を付けたときだけダイスを振ります。コマンドパレットのダイス行には自動で「/」が付きます。</p>
-      <dl>
-        <dt>/2d+5　/2D6+5&gt;=10</dt><dd>2D6判定（6ゾロ自動的成功・1ゾロ自動的失敗）</dd>
-        <dt>/k20+10　/K20[9]+10　/k20+10@9</dt><dd>威力表。C値省略時は10</dd>
-        <dt>/k20+10$+1　/k20$9　/k20$~+1</dt><dd>出目修正（クリティカルレイ／運命変転／魔女の火）</dd>
-        <dt>/k20#1</dt><dd>必殺攻撃（出目修正が継続）</dd>
-        <dt>/hk20　/k20h+2　/k20oh　/k20db</dt><dd>半減／1.5倍／2倍（後ろの数値は倍率適用後に加算）</dd>
-        <dt>/k20r5　/k20ad2　/k20gf　/k10sf4　/k10tf3　/k10sz4</dt><dd>首切り刀／肉喰む顎／グレイテストフォーチュン／1d+sf固定／1d+tf初回固定／指定以下の出目を0</dd>
-        <dt>/2d6@10+11&gt;=30</dt><dd>超越判定</dd>
-        <dt>/Dru[0,3,6]+10　/Bib[6]+8&gt;=17</dt><dd>ドルイド物理魔法／ビブリオマンサー応急行使</dd>
-        <dt>/Gr　/Gr3　/FT　/TT</dt><dd>成長表／防御ファンブル表／絡み効果表</dd>
-        <dt>/3B6&gt;=4　/x3 2d+5　/choice[a,b,c]　/C(10/3)</dt><dd>バラバラ／繰り返し／選択／計算</dd>
-        <dt>:HP-5 / :MP+3 / :HP=20 / :HP-2d6</dt><dd>発言者のコマのステータス変更</dd>
-        <dt>{変数名}</dt><dd>発言者のパラメータ・ステータス・パレット内「//名前=値」で置換</dd>
-      </dl>
-      <div class="row end"><button type="button" class="btn" id="helpClose">閉じる</button></div>
-    </div>
-  </dialog>
+		<dialog id="helpDialog">
+			<div class="dialog-body help">
+				<h2>ダイスコマンド（BCDice SW2.5互換）</h2>
+				<p class="hint">先頭に「/」を付けたときだけダイスを振ります。コマンドパレットのダイス行には自動で「/」が付きます。</p>
+				<dl>
+					<dt>/2d+5　/2D6+5&gt;=10</dt>
+					<dd>2D6判定（6ゾロ自動的成功・1ゾロ自動的失敗）</dd>
+					<dt>/k20+10　/K20[9]+10　/k20+10@9</dt>
+					<dd>威力表。C値省略時は10</dd>
+					<dt>/k20+10$+1　/k20$9　/k20$~+1</dt>
+					<dd>出目修正（クリティカルレイ／運命変転／魔女の火）</dd>
+					<dt>/k20#1</dt>
+					<dd>必殺攻撃（出目修正が継続）</dd>
+					<dt>/hk20　/k20h+2　/k20oh　/k20db</dt>
+					<dd>半減／1.5倍／2倍（後ろの数値は倍率適用後に加算）</dd>
+					<dt>/k20r5　/k20ad2　/k20gf　/k10sf4　/k10tf3　/k10sz4</dt>
+					<dd>首切り刀／肉喰む顎／グレイテストフォーチュン／1d+sf固定／1d+tf初回固定／指定以下の出目を0</dd>
+					<dt>/2d6@10+11&gt;=30</dt>
+					<dd>超越判定</dd>
+					<dt>/Dru[0,3,6]+10　/Bib[6]+8&gt;=17</dt>
+					<dd>ドルイド物理魔法／ビブリオマンサー応急行使</dd>
+					<dt>/Gr　/Gr3　/FT　/TT</dt>
+					<dd>成長表／防御ファンブル表／絡み効果表</dd>
+					<dt>/3B6&gt;=4　/x3 2d+5　/choice[a,b,c]　/C(10/3)</dt>
+					<dd>バラバラ／繰り返し／選択／計算</dd>
+					<dt>:HP-5 / :MP+3 / :HP=20 / :HP-2d6</dt>
+					<dd>発言者のコマのステータス変更</dd>
+					<dt>{変数名}</dt>
+					<dd>発言者のパラメータ・ステータス・パレット内「//名前=値」で置換</dd>
+				</dl>
+				<div class="row end"><button type="button" class="btn" id="helpClose">閉じる</button></div>
+			</div>
+		</dialog>
 
-  <div class="toast" id="toast" hidden></div>
+		<div class="toast" id="toast" hidden></div>
 
-  <script src="js/dice.js"></script>
-  <script src="js/character.js"></script>
-  <script src="js/app.js"></script>
-</body>
+		<script src="js/dice.js"></script>
+		<script src="js/character.js"></script>
+		<script src="js/app.js"></script>
+	</body>
 </html>
