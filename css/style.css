@@ -235,7 +235,8 @@ textarea {
 	--zl: #86aaf0;
 	--zd: var(--ally);
 }
-.zone.drop-target {
+/* ドラッグ中のコマが入る予定のゾーン */
+.zone:has(.dragging) {
 	--zc: var(--zd);
 	background: #252b38;
 	border-style: solid;
@@ -256,7 +257,8 @@ textarea {
 	padding: 6px 8px 8px;
 	min-height: 60px;
 }
-.zone-empty {
+.zone-body:not(:has(.piece))::before {
+	content: "ここにコマをドラッグ";
 	color: #5b6273;
 	font-size: 12px;
 	margin: auto;
@@ -286,7 +288,6 @@ textarea {
 	cursor: grab;
 	user-select: none;
 	-webkit-user-select: none;
-	touch-action: none;
 	-webkit-touch-callout: none;
 }
 .piece.enemy {
@@ -297,16 +298,19 @@ textarea {
 	outline: 1px solid #555;
 	opacity: 0.65;
 }
+/* つかんだコマ（スマホで長押しが効いた合図も兼ねる） */
+.piece.chosen {
+	border-color: var(--pc);
+	box-shadow: 0 0 0 2px var(--pc);
+}
+/* 離したときに入る位置 */
 .piece.dragging {
 	opacity: 0.3;
 }
+/* ポインタに追従するコマ */
 .piece.ghost {
-	position: fixed;
-	z-index: 1000;
-	pointer-events: none;
-	opacity: 0.92;
 	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-	transform: rotate(-2deg);
+	rotate: -2deg;
 }
 @media (max-width: 480px) {
 	.piece {
@@ -474,6 +478,20 @@ textarea {
 .msg-text {
 	white-space: pre-wrap;
 	word-break: break-word;
+}
+/* 宣言特技 */
+.declare {
+	padding: 0 5px 0 2px;
+	border: 1px solid #8a6a2a;
+	border-radius: 5px;
+	background: #3a2f1a;
+	color: #ffe0a0;
+	font-weight: 600;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+.declare b {
+	color: var(--crit);
 }
 .msg.system .msg-text {
 	color: var(--muted);

@@ -100,9 +100,7 @@
 	function renderBoard() {
 		for (const zone of ZONES) {
 			const list = state.pieces.filter((p) => p.zone === zone);
-			$(`.zone[data-zone="${zone}"] .zone-body`).innerHTML = list.length
-				? list.map(pieceHTML).join('')
-				: '<div class="zone-empty">ここにコマをドラッグ</div>';
+			$(`.zone[data-zone="${zone}"] .zone-body`).innerHTML = list.map(pieceHTML).join('');
 		}
 		$$('.piece-stats').forEach(updateStatsFade);
 		renderSpeakers();
@@ -137,87 +135,58 @@
 	}
 
 	// ------------------------------------------------------------------
-	// ドラッグ&ドロップ（Pointer Events: マウス・タッチ共通）
-	// 動かさずに離したらクリック扱いでコマンドパレットを開く
+	// コマの移動（SortableJS）。タッチは長押しでドラッグ開始、クリック・タップでシートを開く
 	// ------------------------------------------------------------------
-	const DRAG_THRESHOLD = 6;
-	let drag = null;
+	let holding = false; // コマをつかんでいる間
+	let dragged = false; // 直前の操作がドラッグだったか（離した直後の click を無視する）
 
-	$('#board').addEventListener('pointerdown', (e) => {
-		const el = e.target.closest('.piece');
-		if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
-		drag = { id: el.dataset.id, el, startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, active: false };
-		el.setPointerCapture(e.pointerId);
-	});
-
-	$('#board').addEventListener('pointermove', (e) => {
-		if (!drag || e.pointerId !== drag.pointerId) return;
-		if (!drag.active) {
-			if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < DRAG_THRESHOLD) return;
-			drag.active = true;
-			const rect = drag.el.getBoundingClientRect();
-			drag.offX = drag.startX - rect.left;
-			drag.offY = drag.startY - rect.top;
-			drag.ghost = drag.el.cloneNode(true);
-			drag.ghost.classList.add('ghost');
-			drag.ghost.style.width = rect.width + 'px';
-			document.body.appendChild(drag.ghost);
-			drag.el.classList.add('dragging');
-		}
-		e.preventDefault();
-		drag.ghost.style.left = e.clientX - drag.offX + 'px';
-		drag.ghost.style.top = e.clientY - drag.offY + 'px';
-		const zoneEl = zoneAt(e.clientX, e.clientY);
-		$$('.zone').forEach((z) => z.classList.toggle('drop-target', z === zoneEl));
-		// 盤面の上下端に近づいたら自動スクロール
-		const board = $('#board');
-		const r = board.getBoundingClientRect();
-		if (e.clientY < r.top + 30) board.scrollTop -= 10;
-		else if (e.clientY > r.bottom - 30) board.scrollTop += 10;
-	});
-
-	function zoneAt(x, y) {
-		const el = document.elementFromPoint(x, y);
-		return el ? el.closest('.zone') : null;
-	}
-
-	function endDrag(e, cancelled) {
-		if (!drag || e.pointerId !== drag.pointerId) return;
-		const d = drag;
-		drag = null;
-		$$('.zone').forEach((z) => z.classList.remove('drop-target'));
-		if (d.ghost) d.ghost.remove();
-		d.el.classList.remove('dragging');
-		if (cancelled) return;
-		if (!d.active) return openSheet(d.id);
-		const zoneEl = zoneAt(e.clientX, e.clientY);
-		if (zoneEl) movePiece(d.id, zoneEl, e.clientX, e.clientY);
-	}
-	$('#board').addEventListener('pointerup', (e) => endDrag(e, false));
-	$('#board').addEventListener('pointercancel', (e) => endDrag(e, true));
-
-	/** コマをゾーンへ移動。並び順はドロップ位置で決める */
-	function movePiece(id, zoneEl, x, y) {
-		const piece = pieceById(id);
-		if (!piece) return;
-		const zone = zoneEl.dataset.zone;
-		// 挿入位置: ポインタより後ろにある最初のコマの前
-		const before = $$('.piece', zoneEl).find((c) => {
-			if (c.dataset.id === id) return false;
-			const r = c.getBoundingClientRect();
-			return y < r.top || (y <= r.bottom && x < r.left + r.width / 2);
+	for (const zone of ZONES) {
+		new Sortable($(`.zone[data-zone="${zone}"] .zone-body`), {
+			group: 'pieces',
+			draggable: '.piece',
+			animation: 150,
+			forceFallback: true, // マウスとタッチで同じ動きにする
+			fallbackOnBody: true,
+			fallbackTolerance: 6,
+			delay: 300,
+			delayOnTouchOnly: true,
+			touchStartThreshold: 8, // 長押し中にこれ以上動いたらスクロールとみなす
+			emptyInsertThreshold: 20,
+			scroll: $('#board'),
+			scrollSensitivity: 40,
+			forceAutoScrollFallback: true,
+			chosenClass: 'chosen',
+			ghostClass: 'dragging', // 挿入先に置かれるコマ
+			fallbackClass: 'ghost', // ポインタに追従するコマ
+			onChoose: () => (holding = true),
+			onUnchoose: () => (holding = false),
+			onStart: () => (dragged = true),
+			onEnd: (e) => {
+				movePiece(e.item);
+				// SortableJS はドラッグ後のクリックを1回無視する。クリックが起きなかった場合に次の操作が無視されないよう消化しておく
+				setTimeout(() => document.dispatchEvent(new MouseEvent('click')));
+			},
 		});
+	}
+	// つかんだあとに指を動かしても画面がスクロールしないようにする
+	document.addEventListener('touchmove', (e) => holding && e.cancelable && e.preventDefault(), { passive: false });
+	$('#board').addEventListener('pointerdown', () => (dragged = false), true);
+	$('#board').addEventListener('click', (e) => {
+		const el = e.target.closest('.piece');
+		if (el && !dragged) openSheet(el.dataset.id);
+	});
+
+	/** ドロップ後の画面上の位置（ゾーンと前後のコマ）をデータに反映。発言者の並びもこれに合わせる */
+	function movePiece(el) {
+		const piece = pieceById(el.dataset.id);
+		if (!piece) return;
+		const indexOf = (other) => state.pieces.findIndex((p) => p.id === other.dataset.id);
+		const [prev, next] = [el.previousElementSibling, el.nextElementSibling];
 		state.pieces = state.pieces.filter((p) => p !== piece);
-		piece.zone = zone;
-		let idx = before ? state.pieces.findIndex((p) => p.id === before.dataset.id) : -1;
-		if (idx < 0) {
-			// ゾーン内の最後のコマの直後（ゾーンが空なら末尾）
-			const last = state.pieces.map((p) => p.zone).lastIndexOf(zone);
-			idx = last < 0 ? state.pieces.length : last + 1;
-		}
-		state.pieces.splice(idx, 0, piece);
+		piece.zone = el.closest('.zone').dataset.zone;
+		state.pieces.splice(next ? indexOf(next) : prev ? indexOf(prev) + 1 : state.pieces.length, 0, piece);
 		save();
-		renderBoard();
+		renderSpeakers(); // 盤面は SortableJS が並べ替え済み
 	}
 
 	// ------------------------------------------------------------------
@@ -236,12 +205,20 @@
 		return `<div class="msg-dice${kind}">${esc(r.system || Dice.SYSTEM_NAME)} : ${text}</div>`;
 	}
 
+	/** 本文。宣言特技の「[宣]《…》」「[宣]【…】」は、目印から名前までを装飾する */
+	function textHTML(text) {
+		return esc(text).replace(
+			/([[［]宣[\]］])((?:\[[^\]\s]+\])*[ \t　]*(?:《[^》\n]*》|【[^】\n]*】|[^\s&《【]+))?/g,
+			(all, mark, name = '') => `<span class="declare"><b>${mark}</b>${name}</span>`
+		);
+	}
+
 	function msgHTML(m) {
 		return (
 			`<div class="msg${m.system ? ' system' : ''}" data-id="${m.id}">` +
 			`<div class="msg-head"><span class="msg-name" style="color:${esc(m.color || GM_COLOR)}">${esc(m.name)}</span>` +
 			`<span class="msg-time">${timeStr(m.time)}</span></div>` +
-			(m.text ? `<div class="msg-text">${esc(m.text)}</div>` : '') +
+			(m.text ? `<div class="msg-text">${textHTML(m.text)}</div>` : '') +
 			(m.dice ? diceHTML(m.dice) : '') +
 			`</div>`
 		);
@@ -565,7 +542,7 @@
 		if (entry) {
 			const last = $('#sheetLast');
 			last.hidden = false;
-			last.innerHTML = `<div>${esc(entry.text)}</div>` + (entry.dice ? diceHTML(entry.dice) : '');
+			last.innerHTML = `<div>${textHTML(entry.text)}</div>` + (entry.dice ? diceHTML(entry.dice) : '');
 		}
 	});
 
